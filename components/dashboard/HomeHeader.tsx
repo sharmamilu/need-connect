@@ -10,10 +10,15 @@ import { spacing } from "@/constants/theme";
 type HomeHeaderProps = {
   user?: any;
   profile?: any;
+  onPressCreatePost?: () => void;
 };
 
-/** Sticky top app bar for the home feed with rich depth, soothing gradients, and elevated tactile controls. */
-export default function HomeHeader({ user, profile }: HomeHeaderProps) {
+/** Unified non-redundant Home Hero Card with integrated composer trigger. */
+export default function HomeHeader({
+  user,
+  profile,
+  onPressCreatePost,
+}: HomeHeaderProps) {
   const router = useRouter();
   const avatarUri = profile?.profilePhoto || user?.avatar;
   const nameInitial =
@@ -35,8 +40,6 @@ export default function HomeHeader({ user, profile }: HomeHeaderProps) {
 
   const greeting = getGreetingData();
   const displayName = user?.name || profile?.name || "Professional";
-  const userHeadline =
-    profile?.headline || profile?.occupation || "Verified Member";
 
   return (
     <LinearGradient
@@ -45,7 +48,8 @@ export default function HomeHeader({ user, profile }: HomeHeaderProps) {
       end={{ x: 0, y: 1 }}
       style={styles.headerGradient}
     >
-      <View style={styles.headerContent}>
+      {/* Top Profile & Header Row */}
+      <View style={styles.topRow}>
         <TouchableOpacity
           style={styles.profileBtn}
           onPress={() => router.push("/profile")}
@@ -97,57 +101,73 @@ export default function HomeHeader({ user, profile }: HomeHeaderProps) {
                 <Feather name="check" size={9} color="#fff" />
               </View>
             </View>
-
-            <Text style={styles.userHeadline} numberOfLines={1}>
-              {userHeadline}
-            </Text>
           </View>
         </TouchableOpacity>
 
-        {/* Elevated Tactile Action Buttons */}
+        {/* Right Actions: Notifications & Direct Post Trigger */}
         <View style={styles.rightActions}>
           <TouchableOpacity
             style={styles.elevatedButton}
-            onPress={() => router.push("/explore")}
+            onPress={() => router.push("/notifications")}
             activeOpacity={0.75}
             accessibilityRole="button"
-            accessibilityLabel="Search"
+            accessibilityLabel="Notifications"
           >
-            <Feather name="search" size={18} color="#1E293B" />
+            <Feather name="bell" size={17} color="#1E293B" />
           </TouchableOpacity>
 
-          <TouchableOpacity
-            style={styles.elevatedButton}
-            onPress={() => router.push("/utilities")}
-            activeOpacity={0.75}
-            accessibilityRole="button"
-            accessibilityLabel="Utilities"
-          >
-            <Feather name="grid" size={18} color="#1E293B" />
-            <View style={styles.dotIndicator} />
-          </TouchableOpacity>
+          {onPressCreatePost && (
+            <TouchableOpacity
+              style={styles.postPillButton}
+              onPress={onPressCreatePost}
+              activeOpacity={0.85}
+            >
+              <Feather name="plus" size={15} color="#fff" />
+              <Text style={styles.postPillText}>Post</Text>
+            </TouchableOpacity>
+          )}
         </View>
       </View>
+
+      {/* Integrated Quick-Share Composer Bar (No Duplicate Avatar!) */}
+      {onPressCreatePost && (
+        <TouchableOpacity
+          style={styles.composerBar}
+          onPress={onPressCreatePost}
+          activeOpacity={0.8}
+        >
+          <View style={styles.composerTextGroup}>
+            <Feather name="edit-3" size={14} color="#94A3B8" />
+            <Text style={styles.composerPlaceholder}>
+              Share a thought, project, or opportunity...
+            </Text>
+          </View>
+
+          <View style={styles.mediaIconBadge}>
+            <Feather name="image" size={15} color="#10B981" />
+          </View>
+        </TouchableOpacity>
+      )}
     </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
   headerGradient: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: 10,
+    paddingHorizontal: 16,
+    paddingTop: 12,
     paddingBottom: 14,
     borderRadius: 22,
-    marginBottom: 10,
+    marginBottom: 12,
     marginTop: 4,
     borderWidth: 1,
     borderColor: "rgba(226, 232, 240, 0.85)",
     ...Platform.select({
       ios: {
         shadowColor: "#0F172A",
-        shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: 0.07,
-        shadowRadius: 14,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.06,
+        shadowRadius: 12,
       },
       android: {
         elevation: 3,
@@ -155,7 +175,7 @@ const styles = StyleSheet.create({
       default: {},
     }),
   },
-  headerContent: {
+  topRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -165,13 +185,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
     flex: 1,
-    marginRight: spacing.md,
+    marginRight: 10,
   },
   avatarGlowRing: {
     position: "relative",
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     padding: 2,
     alignItems: "center",
     justifyContent: "center",
@@ -179,36 +199,36 @@ const styles = StyleSheet.create({
   avatarInnerContainer: {
     width: "100%",
     height: "100%",
-    borderRadius: 22,
+    borderRadius: 21,
     overflow: "hidden",
     backgroundColor: "#FFFFFF",
   },
   avatar: {
     width: "100%",
     height: "100%",
-    borderRadius: 22,
+    borderRadius: 21,
     backgroundColor: "#E2E8F0",
   },
   avatarPlaceholder: {
     width: "100%",
     height: "100%",
-    borderRadius: 22,
+    borderRadius: 21,
     backgroundColor: "#EEF2FF",
     alignItems: "center",
     justifyContent: "center",
   },
   initialText: {
     color: colors.primary,
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: "800",
   },
   onlineBadge: {
     position: "absolute",
     bottom: 0,
     right: 0,
-    width: 12,
-    height: 12,
-    borderRadius: 6,
+    width: 11,
+    height: 11,
+    borderRadius: 5.5,
     backgroundColor: "#10B981",
     borderWidth: 2,
     borderColor: "#FFFFFF",
@@ -227,9 +247,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 4,
     backgroundColor: "rgba(255, 255, 255, 0.9)",
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 10,
+    paddingHorizontal: 7,
+    paddingVertical: 1.5,
+    borderRadius: 8,
     borderWidth: 1,
     borderColor: "rgba(226, 232, 240, 0.7)",
   },
@@ -244,60 +264,79 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   welcomeName: {
-    fontSize: 16,
+    fontSize: 15.5,
     fontWeight: "800",
     color: "#0F172A",
     letterSpacing: -0.3,
   },
   verifiedChip: {
-    width: 14,
-    height: 14,
-    borderRadius: 7,
+    width: 13,
+    height: 13,
+    borderRadius: 6.5,
     backgroundColor: "#3B82F6",
     alignItems: "center",
     justifyContent: "center",
   },
-  userHeadline: {
-    fontSize: 11,
-    color: "#64748B",
-    fontWeight: "500",
-    marginTop: 1,
-  },
   rightActions: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
+    gap: 8,
   },
   elevatedButton: {
-    position: "relative",
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1.2,
     borderColor: "#E2E8F0",
-    ...Platform.select({
-      ios: {
-        shadowColor: "#0F172A",
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.06,
-        shadowRadius: 6,
-      },
-      android: {
-        elevation: 2,
-      },
-      default: {},
-    }),
   },
-  dotIndicator: {
-    position: "absolute",
-    top: 9,
-    right: 9,
-    width: 6,
-    height: 6,
-    borderRadius: 3,
+  postPillButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
     backgroundColor: "#4A6CF7",
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderRadius: 19,
+  },
+  postPillText: {
+    color: "#FFFFFF",
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  composerBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: "#FFFFFF",
+    marginTop: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "rgba(226, 232, 240, 0.9)",
+  },
+  composerTextGroup: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    flex: 1,
+  },
+  composerPlaceholder: {
+    fontSize: 13,
+    color: "#94A3B8",
+    fontWeight: "500",
+  },
+  mediaIconBadge: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    backgroundColor: "#F0FDF4",
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: "#DCFCE7",
   },
 });

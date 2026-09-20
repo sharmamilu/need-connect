@@ -14,7 +14,6 @@ import { spacing } from "@/constants/theme";
 
 import UserGuide from "@/components/common/UserGuide";
 import CreatePostModal from "@/components/dashboard/CreatePostModal";
-import CreatePostTrigger from "@/components/dashboard/CreatePostTrigger";
 import FeedControls, {
   FeedFilter,
   FeedSort,
@@ -159,12 +158,10 @@ export default function HomeScreen() {
     return (
       <SafeAreaView style={styles.container} edges={["top"]}>
         <View style={styles.listContent}>
-          <HomeHeader user={user} profile={profile} />
-          <CreatePostTrigger
+          <HomeHeader
             user={user}
             profile={profile}
-            onPress={() => setModalVisible(true)}
-            onProfilePress={() => router.push("/dashboard")}
+            onPressCreatePost={() => setModalVisible(true)}
           />
           <SuggestedOpportunities />
           <MatchedPreferencesSection />
@@ -191,12 +188,10 @@ export default function HomeScreen() {
         }
         ListHeaderComponent={
           <View>
-            <HomeHeader user={user} profile={profile} />
-            <CreatePostTrigger
+            <HomeHeader
               user={user}
               profile={profile}
-              onPress={() => setModalVisible(true)}
-              onProfilePress={() => router.push("/dashboard")}
+              onPressCreatePost={() => setModalVisible(true)}
             />
             <SuggestedOpportunities />
             <MatchedPreferencesSection />

@@ -391,7 +391,7 @@ export default function TemplateViewer() {
 
           <div class="footer-notes">
             <strong>HR Note:</strong> ${hrNotes}<br/>
-            <span style="font-size: 10.5px; opacity: 0.8; margin-top: 4px; display: inline-block;">CONFIDENTIAL — Generated securely via Need-Connect Document Engine on ${dateStr}</span>
+            <span style="font-size: 10.5px; opacity: 0.8; margin-top: 4px; display: inline-block;">CONFIDENTIAL — Generated securely via Need Connect Document Engine on ${dateStr}</span>
           </div>
         </div>
       `;

@@ -61,7 +61,7 @@ const POST_TEMPLATES: PostTemplate[] = [
       { key: "title", label: "Announcement Title", placeholder: "e.g. Major Project Milestone Achieved" },
       { key: "subtitle", label: "Context / Subtitle", placeholder: "e.g. Delighted to share our recent project delivery details" },
       { key: "details", label: "Core Announcement Details", placeholder: "Provide the primary announcement text...", multiline: true },
-      { key: "cta", label: "Call to Action (Link / Instructions)", placeholder: "e.g. Learn more at need-connect.com/news" },
+      { key: "cta", label: "Call to Action (Link / Instructions)", placeholder: "e.g. Learn more at nexora.app/news" },
     ],
     format: (f) => {
       const parts = [];
@@ -110,7 +110,7 @@ const POST_TEMPLATES: PostTemplate[] = [
       { key: "title", label: "Campaign Name / Objective", placeholder: "e.g. Freelancer Support Campaign" },
       { key: "offer", label: "The Headline / Core Offering", placeholder: "e.g. Free contract reviews this week" },
       { key: "benefits", label: "Key Benefits (comma-separated)", placeholder: "e.g. Professional review, 24-hr response, templates included" },
-      { key: "link", label: "Campaign URL / Action Link", placeholder: "e.g. register at need-connect.com/campaign" },
+      { key: "link", label: "Campaign URL / Action Link", placeholder: "e.g. register at nexora.app/campaign" },
     ],
     format: (f) => {
       const parts = [];
@@ -186,7 +186,7 @@ const POST_TEMPLATES: PostTemplate[] = [
       { key: "product", label: "Product or Service Name", placeholder: "e.g. Logo Design Package" },
       { key: "discount", label: "Discount Details", placeholder: "e.g. Save 20% on your first request" },
       { key: "validUntil", label: "Expiration / Time Limit", placeholder: "e.g. Promo valid through June 30" },
-      { key: "link", label: "Redeem Link", placeholder: "e.g. claim discount at need-connect.com/logo" },
+      { key: "link", label: "Redeem Link", placeholder: "e.g. claim discount at nexora.app/logo" },
     ],
     format: (f) => {
       const parts = [];

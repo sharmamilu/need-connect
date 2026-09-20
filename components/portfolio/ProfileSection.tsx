@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import { Portfolio } from "@/types/portfolio";
 import { CountryData, fetchCountries } from "@/utils/countryHelper";
+import { AppAssets } from "@/constants/branding";
 import CountryCodePicker from "./CountryCodePicker";
 
 type Props = {
@@ -159,7 +160,7 @@ export default function ProfileSection({ data, onChange, mode }: Props) {
                   ? typeof data.profilePhoto === "string"
                     ? { uri: data.profilePhoto }
                     : { uri: data.profilePhoto.uri }
-                  : require("../../assets/images/icon.png")
+                  : AppAssets.logo
               }
               style={styles.viewAvatar}
             />
@@ -285,7 +286,7 @@ export default function ProfileSection({ data, onChange, mode }: Props) {
                   ? typeof data.profilePhoto === "string"
                     ? { uri: data.profilePhoto }
                     : { uri: data.profilePhoto.uri }
-                  : require("../../assets/images/icon.png")
+                  : AppAssets.logo
               }
               style={styles.avatar}
             />

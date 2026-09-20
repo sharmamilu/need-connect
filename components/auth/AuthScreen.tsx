@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors } from "@/constants/colors";
+import { APP_BRAND, AppAssets } from "@/constants/branding";
 
 type AuthScreenProps = {
   children: React.ReactNode;
@@ -63,12 +64,12 @@ export default function AuthScreen({ children }: AuthScreenProps) {
               <View style={styles.logoContainer}>
                 <View style={styles.logoBadge}>
                   <Image
-                    source={require("../../assets/images/icon.png")}
+                    source={AppAssets.logo}
                     style={styles.logo}
                     contentFit="contain"
                   />
                 </View>
-                <Text style={styles.logoText}>Need Connect</Text>
+                <Text style={styles.logoText}>{APP_BRAND.name}</Text>
               </View>
 
               {children}
