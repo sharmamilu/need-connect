@@ -264,23 +264,18 @@ export default function CreatePostCard({ onSubmit, onCancel }: CreatePostCardPro
         setSelectedTemplateId("custom");
       }
     } catch (error: any) {
-      console.error("Error creating post detailed log:", error);
+      console.error("Error creating post:", error);
       
-      let debugMsg = "";
-      if (error?.response) {
-        // The server responded with a status code other than 2xx
-        debugMsg = `Server Response Error:\nStatus: ${error.response.status}\nData: ${JSON.stringify(error.response.data, null, 2)}`;
-      } else if (error?.request) {
-        // Request was made but no response was received (e.g. Network Error)
-        debugMsg = `Network Error / No Response:\nMessage: ${error.message}\nRequest Object properties: ${Object.keys(error.request || {})}`;
-      } else {
-        // Something happened setting up the request
-        debugMsg = `Request Setup Error:\nMessage: ${error?.message || error}`;
+      let userFriendlyMessage = "Unable to create your post. Please try again.";
+      if (error?.response?.data?.message) {
+        userFriendlyMessage = error.response.data.message;
+      } else if (error?.request || error?.message?.includes("Network Error")) {
+        userFriendlyMessage = "Cannot reach server. Please check your internet connection and try again.";
       }
 
       Alert.alert(
-        "Create Post Error (Detailed)",
-        debugMsg
+        "Could Not Share Post",
+        userFriendlyMessage
       );
     } finally {
       setIsPosting(false);

@@ -104,8 +104,20 @@ export default function HomeHeader({
           </View>
         </TouchableOpacity>
 
-        {/* Right Actions: Notifications & Direct Post Trigger */}
+        {/* Right Actions: Admin, Notifications & Direct Post Trigger */}
         <View style={styles.rightActions}>
+          {user?.userRole === "admin" && (
+            <TouchableOpacity
+              style={styles.elevatedButton}
+              onPress={() => router.push("/admin" as any)}
+              activeOpacity={0.75}
+              accessibilityRole="button"
+              accessibilityLabel="Admin Panel"
+            >
+              <Feather name="shield" size={17} color="#4A6CF7" />
+            </TouchableOpacity>
+          )}
+
           <TouchableOpacity
             style={styles.elevatedButton}
             onPress={() => router.push("/notifications")}
@@ -114,6 +126,7 @@ export default function HomeHeader({
             accessibilityLabel="Notifications"
           >
             <Feather name="bell" size={17} color="#1E293B" />
+            <View style={styles.notifBadgeDot} />
           </TouchableOpacity>
 
           {onPressCreatePost && (
@@ -291,6 +304,16 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderWidth: 1.2,
     borderColor: "#E2E8F0",
+    position: "relative",
+  },
+  notifBadgeDot: {
+    position: "absolute",
+    top: 7,
+    right: 8,
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+    backgroundColor: "#EF4444",
   },
   postPillButton: {
     flexDirection: "row",

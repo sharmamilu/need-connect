@@ -9,6 +9,8 @@ import {
   View,
 } from "react-native";
 
+import * as Haptics from "expo-haptics";
+
 type AppButtonProps = {
   title: string;
   onPress: () => void;
@@ -36,12 +38,19 @@ export default function AppButton({
       bounciness: 6,
     }).start();
 
+  const handlePress = () => {
+    if (!isDisabled) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      onPress();
+    }
+  };
+
   return (
     <Animated.View style={{ transform: [{ scale }] }}>
       <Pressable
         onPressIn={() => !isDisabled && animateTo(0.97)}
         onPressOut={() => animateTo(1)}
-        onPress={onPress}
+        onPress={handlePress}
         disabled={isDisabled}
         style={[styles.button, isDisabled && styles.disabled]}
       >

@@ -11,18 +11,18 @@ export default function AuthHeader({ title, subtitle }: any) {
 }
 
 const styles = StyleSheet.create({
-  container: { marginBottom: 22, alignItems: "center" },
+  container: { marginBottom: 18, alignItems: "center" },
   title: {
-    fontSize: 26,
+    fontSize: 21,
     fontWeight: "800",
-    color: colors.text,
-    letterSpacing: 0.2,
+    color: "#0F172A",
+    letterSpacing: -0.3,
   },
   subtitle: {
-    fontSize: 14.5,
-    color: colors.textMuted,
-    marginTop: 8,
+    fontSize: 13.5,
+    color: "#64748B",
+    marginTop: 4,
     textAlign: "center",
-    lineHeight: 21,
+    lineHeight: 19,
   },
 });

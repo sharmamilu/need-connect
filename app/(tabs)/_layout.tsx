@@ -55,119 +55,107 @@ export default function TabsLayout() {
         screenOptions={{
           headerShown: false,
           tabBarActiveTintColor: "#4A6CF7",
-          tabBarInactiveTintColor: "#999",
+          tabBarInactiveTintColor: "#94A3B8",
           tabBarHideOnKeyboard: true,
           tabBarStyle: {
-            backgroundColor: "#fff",
+            backgroundColor: "#FFFFFF",
             borderTopWidth: 1,
-            borderTopColor: "#f0f0f0",
-            height: Platform.OS === "ios" ? 88 : 78,
-            paddingBottom: Platform.OS === "ios" ? 30 : 12,
-            paddingTop: 10,
+            borderTopColor: "#E2E8F0",
+            height: Platform.OS === "ios" ? 88 : 68,
+            paddingBottom: Platform.OS === "ios" ? 28 : 10,
+            paddingTop: 8,
             elevation: 8,
-            shadowColor: "#000",
-            shadowOffset: { width: 0, height: -2 },
-            shadowOpacity: 0.05,
-            shadowRadius: 3,
+            shadowColor: "#0F172A",
+            shadowOffset: { width: 0, height: -3 },
+            shadowOpacity: 0.06,
+            shadowRadius: 8,
           },
           tabBarLabelStyle: {
-            fontSize: 11,
-            fontWeight: "500",
+            fontSize: 11.5,
+            fontWeight: "600",
             marginTop: 2,
           },
           tabBarItemStyle: {
-            paddingVertical: 5,
+            paddingVertical: 2,
           },
         }}
       >
-        {/* Home/Dashboard Tab */}
+        {/* 1. Home Tab */}
         <Tabs.Screen
           name="index"
           options={{
             title: "Home",
             tabBarIcon: ({ color, size }) => (
-              <Feather name="home" size={size} color={color} />
+              <Feather name="home" size={22} color={color} />
             ),
           }}
         />
 
-        {/* Explore/Search Tab */}
+        {/* 2. Explore Tab */}
         <Tabs.Screen
           name="explore"
           options={{
             title: "Explore",
             tabBarIcon: ({ color, size }) => (
-              <Feather name="search" size={size} color={color} />
+              <Feather name="compass" size={22} color={color} />
             ),
           }}
         />
 
-        {/* Listings Tab */}
+        {/* 3. Listings Tab */}
         <Tabs.Screen
           name="listings"
           options={{
             title: "Listings",
             tabBarIcon: ({ color, size }) => (
-              <Feather name="tag" size={size} color={color} />
+              <Feather name="shopping-bag" size={22} color={color} />
             ),
           }}
         />
 
-        {/* Portfolio Tab Group */}
+        {/* 4. Portfolio Tab */}
         <Tabs.Screen
           name="portfolio"
           options={{
             title: "Portfolio",
             tabBarIcon: ({ color, size }) => (
-              <Feather name="briefcase" size={size} color={color} />
+              <Feather name="briefcase" size={22} color={color} />
             ),
           }}
         />
 
-        {/* Utilities/Templates Tab */}
-        <Tabs.Screen
-          name="utilities"
-          options={{
-            title: "Utilities",
-            tabBarIcon: ({ color, size }) => (
-              <Feather name="grid" size={size} color={color} />
-            ),
-          }}
-        />
-
-        {/* Notifications Tab */}
-        <Tabs.Screen
-          name="notifications"
-          options={{
-            title: "Notifications",
-            tabBarIcon: ({ color, size }) => (
-              <Feather name="bell" size={size} color={color} />
-            ),
-            tabBarBadge: badgeCount,
-          }}
-        />
-
-        {/* Profile Tab */}
+        {/* 5. Profile Tab */}
         <Tabs.Screen
           name="profile"
           options={{
             title: "Profile",
             tabBarIcon: ({ color, size }) => (
-              <Feather name="user" size={size} color={color} />
+              <Feather name="user" size={22} color={color} />
             ),
           }}
         />
 
-        {/* Admin Tab (Hidden from non-admins) */}
+        {/* Hidden from bottom bar: Utilities */}
+        <Tabs.Screen
+          name="utilities"
+          options={{
+            href: null,
+          }}
+        />
+
+        {/* Hidden from bottom bar: Notifications (accessed via top header & badge) */}
+        <Tabs.Screen
+          name="notifications"
+          options={{
+            href: null,
+          }}
+        />
+
+        {/* Hidden from bottom bar: Admin (accessed via profile & top header) */}
         <Tabs.Screen
           name="admin"
           options={{
-            title: "Admin",
-            href:
-              (user as any)?.userRole === "admin" ? ("/admin" as any) : null,
-            tabBarIcon: ({ color, size }) => (
-              <Feather name="shield" size={size} color={color} />
-            ),
+            href: null,
           }}
         />
       </Tabs>

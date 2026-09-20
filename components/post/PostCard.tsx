@@ -1,4 +1,5 @@
 import { Feather } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useState } from "react";
 import {
@@ -100,6 +101,7 @@ export default function PostCard({ post, onDeleteSuccess }: PostCardProps) {
 
   const handleLikeToggle = async () => {
     if (loadingLike) return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setLoadingLike(true);
 
     // Optimistic update
@@ -130,6 +132,7 @@ export default function PostCard({ post, onDeleteSuccess }: PostCardProps) {
   };
 
   const handlePinToggle = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setIsPinned(!isPinned);
     try {
       const res = await togglePinPost(postId);
@@ -146,6 +149,7 @@ export default function PostCard({ post, onDeleteSuccess }: PostCardProps) {
   };
 
   const handleSaveToggle = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setIsSaved(!isSaved);
     try {
       const res = await toggleSavePost(postId);
@@ -276,9 +280,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     marginBottom: spacing.lg,
     padding: spacing.lg,
-    borderRadius: radius.lg,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: "#E2E8F0",
     ...shadow.card,
   },
   description: {
