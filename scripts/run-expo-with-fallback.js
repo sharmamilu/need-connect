@@ -34,7 +34,7 @@ function startExpo(args, mode) {
 }
 
 function runWithFallback() {
-  const tunnelArgs = ['--tunnel', '--clear'];
+  const tunnelArgs = ['--tunnel', 'ngrok', '--clear'];
   const fallbackArgs = ['--lan', '--clear'];
 
   const tunnelProcess = spawn(npxCommand, ['expo', 'start', ...tunnelArgs], {

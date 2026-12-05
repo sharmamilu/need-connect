@@ -21,47 +21,92 @@ export default function TermsScreen() {
         >
           <Ionicons name="arrow-back" size={24} color="#333" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Terms & Conditions</Text>
+        <Text style={styles.headerTitle}>Customer User Agreement</Text>
         <View style={{ width: 24 }} />
       </View>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.updatedText}>Last Updated: October 2026</Text>
+        <Text style={styles.updatedText}>Last Updated: 2 December 2026</Text>
 
-        <Text style={styles.sectionTitle}>1. Acceptance of Terms</Text>
+        <Text style={styles.sectionTitle}>1. Agreement</Text>
         <Text style={styles.paragraph}>
-          By accessing or using Need Connect, you agree to comply with and be
-          bound by these Terms & Conditions. If you do not agree, please do not
-          use our services.
+          This User Agreement applies to customers registering and using
+          NeedConnect.
         </Text>
 
-        <Text style={styles.sectionTitle}>2. User Accounts</Text>
+        <Text style={styles.sectionTitle}>2. Account Registration</Text>
         <Text style={styles.paragraph}>
-          You are responsible for maintaining the confidentiality of your
-          account credentials. All activities occurring under your account are
-          your responsibility. We reserve the right to suspend or terminate
-          accounts that violate our terms.
+          Customers must provide accurate names, mobile numbers and other
+          requested details.
+        </Text>
+        <Text style={[styles.paragraph, styles.paragraphSpacing]}>
+          OTP verification may be required to access the Platform.
         </Text>
 
-        <Text style={styles.sectionTitle}>3. Service Integrity</Text>
+        <Text style={styles.sectionTitle}>3. Publishing Requirements</Text>
         <Text style={styles.paragraph}>
-          Need Connect is a platform to facilitate peer-to-peer connections. The
-          accuracy, quality, and delivery of services provided by users are
-          strictly between the interacting parties. We are not liable for any
-          disputes that may arise.
+          Customers may publish service requirements containing descriptions,
+          photographs, location and other relevant information.
+        </Text>
+        <Text style={[styles.paragraph, styles.paragraphSpacing]}>
+          Customers are responsible for ensuring that submitted information is
+          accurate and lawful.
         </Text>
 
-        <Text style={styles.sectionTitle}>4. User Conduct</Text>
+        <Text style={styles.sectionTitle}>4. Information Visibility</Text>
         <Text style={styles.paragraph}>
-          You agree not to post abusive, illegal, or discriminatory content. Any
-          unauthorized use of our platform, including spam or malicious
-          behavior, will result in immediate termination of the account and
-          potential legal action.
+          Relevant requirement details may be shared with service providers to
+          facilitate quotation submissions.
+        </Text>
+        <Text style={[styles.paragraph, styles.paragraphSpacing]}>
+          Customers should not upload unnecessary confidential or sensitive
+          personal information.
         </Text>
 
-        <Text style={styles.sectionTitle}>5. Modifications</Text>
+        <Text style={styles.sectionTitle}>5. Quotations</Text>
         <Text style={styles.paragraph}>
-          We reserve the right to modify these terms at any time. Continued use
-          of the platform constitutes your acceptance of the revised terms.
+          Customers may receive quotations from independent service providers.
+        </Text>
+        <Text style={[styles.paragraph, styles.paragraphSpacing]}>
+          Customers are responsible for comparing quotations and checking
+          provider suitability before proceeding.
+        </Text>
+
+        <Text style={styles.sectionTitle}>6. Service Agreements</Text>
+        <Text style={styles.paragraph}>
+          Any service contract, price, advance, payment or delivery arrangement
+          is independently agreed between the customer and selected provider.
+        </Text>
+
+        <Text style={styles.sectionTitle}>7. Customer Conduct</Text>
+        <Text style={styles.paragraph}>Customers must not:</Text>
+        <Text style={styles.bulletItem}>• Publish fake requirements.</Text>
+        <Text style={styles.bulletItem}>• Harass service providers.</Text>
+        <Text style={styles.bulletItem}>• Share misleading information.</Text>
+        <Text style={styles.bulletItem}>
+          • Misuse provider contact details.
+        </Text>
+        <Text style={styles.bulletItem}>• Upload illegal content.</Text>
+        <Text style={styles.bulletItem}>
+          • Attempt to disrupt the Platform.
+        </Text>
+
+        <Text style={styles.sectionTitle}>8. Complaints</Text>
+        <Text style={styles.paragraph}>
+          Customers may report suspicious activities, misleading quotations,
+          abusive conduct or other violations through the NeedConnect grievance
+          mechanism.
+        </Text>
+
+        <Text style={styles.sectionTitle}>9. Account Deletion</Text>
+        <Text style={styles.paragraph}>
+          Customers may request account deletion through the available account
+          deletion facility, subject to applicable law.
+        </Text>
+
+        <Text style={styles.sectionTitle}>10. Acceptance</Text>
+        <Text style={styles.paragraph}>
+          By using NeedConnect as a customer, you agree to this User Agreement
+          and the applicable Terms &amp; Conditions and Privacy Policy.
         </Text>
       </ScrollView>
     </SafeAreaView>
@@ -112,5 +157,14 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: "#555",
     lineHeight: 24,
+  },
+  paragraphSpacing: {
+    marginTop: 10,
+  },
+  bulletItem: {
+    fontSize: 15,
+    color: "#555",
+    lineHeight: 24,
+    paddingLeft: 10,
   },
 });

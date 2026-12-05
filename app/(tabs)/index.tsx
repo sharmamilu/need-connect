@@ -29,12 +29,30 @@ import {
   fetchFeedPosts,
   fetchMe,
   fetchMyPortfolio,
+  fetchMyPosts,
 } from "@/utils/apiFunctions";
 import { Portfolio, Post, User } from "@/types";
 
 const hasImages = (p: any) => p?.images?.length > 0 || !!p?.image;
 const likeCount = (p: any) => p?.likesCount ?? p?.likes ?? 0;
 const postTime = (p: any) => new Date(p?.createdAt || 0).getTime();
+const getPostId = (p: any) => p?._id || p?.id;
+
+const extractPostsList = (payload: any): any[] =>
+  payload?.posts || payload?.data || (Array.isArray(payload) ? payload : []);
+
+const mergeUniquePosts = (primary: any[], secondary: any[]): any[] => {
+  const seen = new Set(primary.map(getPostId).filter(Boolean));
+  const merged = [...primary];
+  for (const item of secondary) {
+    const id = getPostId(item);
+    if (!id || !seen.has(id)) {
+      if (id) seen.add(id);
+      merged.push(item);
+    }
+  }
+  return merged;
+};
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -59,8 +77,11 @@ export default function HomeScreen() {
     try {
       if (pageNum === 1 && isInitial) setLoading(true);
 
-      const [postsRes, userRes, profileRes] = await Promise.all([
+      const [postsRes, myPostsRes, userRes, profileRes] = await Promise.all([
         fetchFeedPosts({ page: pageNum, limit: 10 }),
+        pageNum === 1
+          ? fetchMyPosts({ page: 1, limit: 20 }).catch(() => null)
+          : Promise.resolve(null),
         pageNum === 1 ? fetchMe().catch(() => null) : Promise.resolve(null),
         pageNum === 1
           ? fetchMyPortfolio().catch(() => null)
@@ -68,14 +89,19 @@ export default function HomeScreen() {
       ]);
 
       const postsData: any = postsRes.data;
-      const newPosts = postsData?.posts || postsData?.data || (Array.isArray(postsData) ? postsData : []);
+      const newPosts = extractPostsList(postsData);
       const pagination = postsData;
 
       if (pageNum === 1) {
-        setPosts(newPosts);
+        // Public feed excludes pending/rejected posts, so merge the user's own unpublished posts.
+        const myUnpublished = extractPostsList(myPostsRes?.data).filter((p) => {
+          const status = (p?.status || "").toLowerCase();
+          return status === "pending" || status === "rejected";
+        });
+        setPosts(mergeUniquePosts(myUnpublished, newPosts));
         setTotalPages(pagination?.totalPages || 1);
       } else {
-        setPosts((prev) => [...prev, ...newPosts]);
+        setPosts((prev) => mergeUniquePosts(prev, newPosts));
       }
 
       if (userRes?.data?.success) {

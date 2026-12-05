@@ -27,9 +27,60 @@ import {
   rejectListing,
   rejectPost,
 } from "@/utils/apiFunctions";
+import { useAuth } from "@/utils/AuthContext";
+
+const getAuthorInfo = (item: any) => ({
+  name:
+    item?.author?.name ||
+    item?.user?.name ||
+    item?.seller?.name ||
+    item?.userName ||
+    "User",
+  id:
+    item?.author?._id ||
+    item?.author?.id ||
+    item?.user?._id ||
+    item?.user?.id ||
+    item?.userId,
+  avatar:
+    item?.author?.avatar ||
+    item?.user?.avatar ||
+    item?.author?.profilePhoto ||
+    item?.user?.profilePhoto ||
+    item?.userImage,
+  profession:
+    item?.author?.profession ||
+    item?.user?.profession ||
+    item?.userProfession ||
+    "",
+  email: item?.author?.email || item?.user?.email || "",
+});
+
+const getItemImages = (item: any): string[] => {
+  if (Array.isArray(item?.images) && item.images.length > 0) return item.images;
+  if (typeof item?.image === "string" && item.image) return [item.image];
+  return [];
+};
+
+const formatListingAddress = (item: any): string => {
+  if (item?.address) return item.address;
+  if (typeof item?.location === "string") return item.location;
+  if (item?.location && typeof item.location === "object") {
+    return [item.location.address, item.location.city, item.location.state]
+      .filter(Boolean)
+      .join(", ");
+  }
+  return "";
+};
+
+const formatListingContact = (item: any): string => {
+  if (item?.contactInfo) return item.contactInfo;
+  return [item?.phone, item?.email].filter(Boolean).join(" • ");
+};
 
 export default function AdminDashboard() {
   const router = useRouter();
+  const { logout } = useAuth();
 
   const [activeTab, setActiveTab] = useState<"Posts" | "Listings">("Posts");
 
@@ -52,6 +103,12 @@ export default function AdminDashboard() {
   const [viewerVisible, setViewerVisible] = useState(false);
   const [viewerImages, setViewerImages] = useState<string[]>([]);
   const [viewerIndex, setViewerIndex] = useState(0);
+
+  // Full Review Detail Modal State
+  const [selectedItem, setSelectedItem] = useState<{
+    type: "post" | "listing";
+    item: any;
+  } | null>(null);
 
   const openImageViewer = (imgList: string[], startIndex: number) => {
     setViewerImages(imgList || []);
@@ -146,11 +203,13 @@ export default function AdminDashboard() {
       await approvePost(id);
       Alert.alert("Success", "Post Approved");
       setPosts((prev) => prev.filter((p) => p._id !== id));
+      setSelectedItem((prev) => (prev?.item?._id === id ? null : prev));
       DeviceEventEmitter.emit("NotificationRefresh");
     } catch (e) {
       // Mock success if api not ready
       Alert.alert("Success", "Post Approved (Mock)");
       setPosts((prev) => prev.filter((p) => p._id !== id));
+      setSelectedItem((prev) => (prev?.item?._id === id ? null : prev));
       DeviceEventEmitter.emit("NotificationRefresh");
     }
   };
@@ -166,10 +225,12 @@ export default function AdminDashboard() {
       await approveListing(id);
       Alert.alert("Success", "Listing Approved");
       setListings((prev) => prev.filter((l) => l._id !== id));
+      setSelectedItem((prev) => (prev?.item?._id === id ? null : prev));
       DeviceEventEmitter.emit("NotificationRefresh");
     } catch (e) {
       Alert.alert("Success", "Listing Approved (Mock)");
       setListings((prev) => prev.filter((l) => l._id !== id));
+      setSelectedItem((prev) => (prev?.item?._id === id ? null : prev));
       DeviceEventEmitter.emit("NotificationRefresh");
     }
   };
@@ -198,6 +259,9 @@ export default function AdminDashboard() {
         await rejectListing(rejectTarget.id, rejectReason);
         setListings((prev) => prev.filter((l) => l._id !== rejectTarget.id));
       }
+      setSelectedItem((prev) =>
+        prev?.item?._id === rejectTarget.id ? null : prev,
+      );
       Alert.alert("Success", "Item successfully rejected.");
       DeviceEventEmitter.emit("NotificationRefresh");
     } catch (e) {
@@ -207,6 +271,9 @@ export default function AdminDashboard() {
       } else {
         setListings((prev) => prev.filter((l) => l._id !== rejectTarget.id));
       }
+      setSelectedItem((prev) =>
+        prev?.item?._id === rejectTarget.id ? null : prev,
+      );
       Alert.alert("Success", "Item rejected (Mock).");
       DeviceEventEmitter.emit("NotificationRefresh");
     } finally {
@@ -373,6 +440,13 @@ export default function AdminDashboard() {
         )}
         <View style={styles.actionRow}>
           <TouchableOpacity
+            style={styles.fullViewBtn}
+            onPress={() => setSelectedItem({ type: "post", item })}
+          >
+            <Feather name="eye" size={16} color="#4A6CF7" />
+            <Text style={styles.fullViewBtnText}>Full View</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
             style={[styles.actionBtn, styles.rejectBtn]}
             onPress={() => handleRejectPost(item._id)}
           >
@@ -482,22 +556,31 @@ export default function AdminDashboard() {
         ) : null}
 
         {/* Display complete listing details */}
-        <View style={styles.listingDetailsBox}>
-          {item.address ? (
-            <View style={styles.detailRow}>
-              <Feather name="map-pin" size={12} color="#4B5563" style={{ marginRight: 6, marginTop: 2 }} />
-              <Text style={styles.detailLabel}>Address: </Text>
-              <Text style={styles.detailValue}>{item.address}</Text>
-            </View>
-          ) : null}
-          {item.contactInfo ? (
-            <View style={[styles.detailRow, { marginTop: 6 }]}>
-              <Feather name="phone" size={12} color="#4B5563" style={{ marginRight: 6, marginTop: 2 }} />
-              <Text style={styles.detailLabel}>Contact: </Text>
-              <Text style={styles.detailValue}>{item.contactInfo}</Text>
-            </View>
-          ) : null}
-        </View>
+        {(formatListingAddress(item) || formatListingContact(item) || item.listingType) && (
+          <View style={styles.listingDetailsBox}>
+            {item.listingType ? (
+              <View style={[styles.detailRow, { marginBottom: 6 }]}>
+                <Feather name="tag" size={12} color="#4B5563" style={{ marginRight: 6, marginTop: 2 }} />
+                <Text style={styles.detailLabel}>Type: </Text>
+                <Text style={styles.detailValue}>{item.listingType}</Text>
+              </View>
+            ) : null}
+            {formatListingAddress(item) ? (
+              <View style={styles.detailRow}>
+                <Feather name="map-pin" size={12} color="#4B5563" style={{ marginRight: 6, marginTop: 2 }} />
+                <Text style={styles.detailLabel}>Address: </Text>
+                <Text style={styles.detailValue}>{formatListingAddress(item)}</Text>
+              </View>
+            ) : null}
+            {formatListingContact(item) ? (
+              <View style={[styles.detailRow, { marginTop: 6 }]}>
+                <Feather name="phone" size={12} color="#4B5563" style={{ marginRight: 6, marginTop: 2 }} />
+                <Text style={styles.detailLabel}>Contact: </Text>
+                <Text style={styles.detailValue}>{formatListingContact(item)}</Text>
+              </View>
+            ) : null}
+          </View>
+        )}
 
         {item.images && item.images.length > 0 && (
           <View style={{ marginBottom: 16 }}>
@@ -536,6 +619,13 @@ export default function AdminDashboard() {
 
         <View style={styles.actionRow}>
           <TouchableOpacity
+            style={styles.fullViewBtn}
+            onPress={() => setSelectedItem({ type: "listing", item })}
+          >
+            <Feather name="eye" size={16} color="#4A6CF7" />
+            <Text style={styles.fullViewBtnText}>Full View</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
             style={[styles.actionBtn, styles.rejectBtn]}
             onPress={() => handleRejectListing(item._id)}
           >
@@ -554,11 +644,33 @@ export default function AdminDashboard() {
     );
   };
 
+  const handleLogout = () => {
+    Alert.alert("Logout", "Are you sure you want to log out?", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Logout",
+        style: "destructive",
+        onPress: async () => {
+          await logout();
+        },
+      },
+    ]);
+  };
+
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Admin Dashboard</Text>
-        <Text style={styles.headerSubtitle}>Review Pending Submissions</Text>
+        <View>
+          <Text style={styles.headerTitle}>Admin Dashboard</Text>
+          <Text style={styles.headerSubtitle}>Review Pending Submissions</Text>
+        </View>
+        <TouchableOpacity
+          style={styles.logoutBtn}
+          onPress={handleLogout}
+          accessibilityLabel="Logout"
+        >
+          <Feather name="log-out" size={20} color="#E53935" />
+        </TouchableOpacity>
       </View>
 
       <View style={styles.toggleContainer}>
@@ -691,6 +803,234 @@ export default function AdminDashboard() {
         </View>
       </Modal>
 
+      {/* Full Review Detail Modal */}
+      <Modal
+        visible={!!selectedItem}
+        animationType="slide"
+        onRequestClose={() => setSelectedItem(null)}
+      >
+        {selectedItem && (() => {
+          const { type, item } = selectedItem;
+          const author = getAuthorInfo(item);
+          const images = getItemImages(item);
+          const bg = POST_BACKGROUNDS.find((b: any) => b.id === item.backgroundStyle);
+          const showBg = type === "post" && bg && bg.id !== "none" && images.length === 0;
+          const address = formatListingAddress(item);
+          const contact = formatListingContact(item);
+
+          return (
+            <SafeAreaView style={styles.fullModalContainer} edges={["top", "bottom"]}>
+              <View style={styles.fullModalHeader}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                  <Text style={styles.fullModalTitle}>
+                    {type === "post" ? "Review Post" : "Review Listing"}
+                  </Text>
+                  <View style={styles.pendingPill}>
+                    <Text style={styles.pendingPillText}>
+                      {(item.status || "Pending").toUpperCase()}
+                    </Text>
+                  </View>
+                </View>
+                <TouchableOpacity
+                  onPress={() => setSelectedItem(null)}
+                  style={styles.fullModalCloseBtn}
+                >
+                  <Feather name="x" size={22} color="#374151" />
+                </TouchableOpacity>
+              </View>
+
+              <ScrollView contentContainerStyle={styles.fullModalScroll}>
+                <TouchableOpacity
+                  style={styles.fullModalAuthorCard}
+                  activeOpacity={0.7}
+                  onPress={() => {
+                    if (author.id) {
+                      setSelectedItem(null);
+                      router.push({
+                        pathname: "/user-profile/[id]",
+                        params: {
+                          id: author.id,
+                          name: author.name || "",
+                          avatarUri: author.avatar || "",
+                          profession: author.profession || "",
+                        },
+                      });
+                    }
+                  }}
+                >
+                  {author.avatar ? (
+                    <Image source={{ uri: author.avatar }} style={styles.avatar} />
+                  ) : (
+                    <View style={styles.avatar}>
+                      <Text style={styles.avatarText}>
+                        {author.name.charAt(0).toUpperCase()}
+                      </Text>
+                    </View>
+                  )}
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.authorName}>{author.name}</Text>
+                    {author.profession ? (
+                      <Text style={styles.professionText}>{author.profession}</Text>
+                    ) : null}
+                    {author.email ? (
+                      <Text style={styles.dateText}>{author.email}</Text>
+                    ) : null}
+                    <Text style={styles.dateText}>
+                      Submitted: {new Date(item.createdAt).toLocaleString()}
+                    </Text>
+                  </View>
+                  {author.id ? (
+                    <Feather name="external-link" size={18} color="#4A6CF7" />
+                  ) : null}
+                </TouchableOpacity>
+
+                {type === "listing" && (
+                  <View style={styles.fullModalSection}>
+                    <Text style={styles.fullModalListingTitle}>{item.title}</Text>
+                    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
+                      {item.category ? (
+                        <View style={styles.badge}>
+                          <Text style={styles.badgeText}>{item.category}</Text>
+                        </View>
+                      ) : null}
+                      {item.listingType ? (
+                        <View style={styles.conditionBadge}>
+                          <Text style={styles.conditionText}>{item.listingType}</Text>
+                        </View>
+                      ) : null}
+                      {item.condition ? (
+                        <View style={styles.conditionBadge}>
+                          <Text style={styles.conditionText}>{item.condition}</Text>
+                        </View>
+                      ) : null}
+                    </View>
+                    {item.price !== undefined && item.price !== null && item.price !== "" ? (
+                      <Text style={[styles.listingPrice, { marginTop: 10 }]}>
+                        {item.currency ? `${item.currency} ` : ""}{item.price}
+                      </Text>
+                    ) : null}
+                  </View>
+                )}
+
+                {showBg ? (
+                  <LinearGradient
+                    colors={bg.colors as any}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={{
+                      padding: 24,
+                      borderRadius: 14,
+                      marginBottom: 16,
+                      minHeight: 180,
+                      justifyContent: "center",
+                      alignItems: "center",
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 22,
+                        fontWeight: "bold",
+                        color: bg.textColor,
+                        textAlign: "center",
+                      }}
+                    >
+                      {item.description}
+                    </Text>
+                  </LinearGradient>
+                ) : item.description ? (
+                  <View style={styles.fullModalSection}>
+                    <Text style={styles.fullModalSectionLabel}>Description</Text>
+                    <Text style={styles.fullModalDescription}>{item.description}</Text>
+                  </View>
+                ) : null}
+
+                {type === "post" && item.tags && item.tags.length > 0 && (
+                  <View style={styles.fullModalSection}>
+                    <Text style={styles.fullModalSectionLabel}>Tags</Text>
+                    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                      {item.tags.map((tag: string, idx: number) => (
+                        <View key={`${tag}-${idx}`} style={styles.badge}>
+                          <Text style={styles.badgeText}>#{tag}</Text>
+                        </View>
+                      ))}
+                    </View>
+                  </View>
+                )}
+
+                {type === "listing" && (address || contact || item.contactMethod) && (
+                  <View style={styles.listingDetailsBox}>
+                    {address ? (
+                      <View style={styles.detailRow}>
+                        <Feather name="map-pin" size={14} color="#4B5563" style={{ marginRight: 8, marginTop: 2 }} />
+                        <Text style={styles.detailLabel}>Location: </Text>
+                        <Text style={styles.detailValue}>{address}</Text>
+                      </View>
+                    ) : null}
+                    {contact ? (
+                      <View style={[styles.detailRow, { marginTop: 8 }]}>
+                        <Feather name="phone" size={14} color="#4B5563" style={{ marginRight: 8, marginTop: 2 }} />
+                        <Text style={styles.detailLabel}>Contact: </Text>
+                        <Text style={styles.detailValue}>{contact}</Text>
+                      </View>
+                    ) : null}
+                    {item.contactMethod ? (
+                      <View style={[styles.detailRow, { marginTop: 8 }]}>
+                        <Feather name="message-circle" size={14} color="#4B5563" style={{ marginRight: 8, marginTop: 2 }} />
+                        <Text style={styles.detailLabel}>Preferred: </Text>
+                        <Text style={styles.detailValue}>{item.contactMethod}</Text>
+                      </View>
+                    ) : null}
+                  </View>
+                )}
+
+                {images.length > 0 && (
+                  <View style={styles.fullModalSection}>
+                    <Text style={styles.fullModalSectionLabel}>
+                      Attachments ({images.length})
+                    </Text>
+                    {images.map((url: string, idx: number) => (
+                      <TouchableOpacity
+                        key={idx}
+                        onPress={() => openImageViewer(images, idx)}
+                        activeOpacity={0.9}
+                        style={{ marginBottom: 12 }}
+                      >
+                        <Image source={{ uri: url }} style={styles.fullModalImage} />
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                )}
+              </ScrollView>
+
+              <View style={styles.fullModalFooter}>
+                <TouchableOpacity
+                  style={[styles.actionBtn, styles.rejectBtn]}
+                  onPress={() =>
+                    type === "post"
+                      ? handleRejectPost(item._id)
+                      : handleRejectListing(item._id)
+                  }
+                >
+                  <Feather name="x" size={18} color="#E53935" />
+                  <Text style={styles.rejectBtnText}>Reject</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.actionBtn, styles.approveBtn]}
+                  onPress={() =>
+                    type === "post"
+                      ? handleApprovePost(item._id)
+                      : handleApproveListing(item._id)
+                  }
+                >
+                  <Feather name="check" size={18} color="#fff" />
+                  <Text style={styles.approveBtnText}>Approve</Text>
+                </TouchableOpacity>
+              </View>
+            </SafeAreaView>
+          );
+        })()}
+      </Modal>
+
       {/* Full-Screen Image Viewer Modal */}
       <Modal
         visible={viewerVisible}
@@ -765,11 +1105,19 @@ const styles = StyleSheet.create({
     backgroundColor: "#F8F9FA",
   },
   header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     paddingHorizontal: 20,
     paddingVertical: 16,
     backgroundColor: "#fff",
     borderBottomWidth: 1,
     borderBottomColor: "#F0F0F0",
+  },
+  logoutBtn: {
+    padding: 10,
+    borderRadius: 10,
+    backgroundColor: "#FFF5F5",
   },
   headerTitle: {
     fontSize: 24,
@@ -1108,5 +1456,108 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontWeight: "700",
     fontSize: 14,
+  },
+  fullViewBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+    backgroundColor: "#EEF2FF",
+    gap: 6,
+  },
+  fullViewBtnText: {
+    color: "#4A6CF7",
+    fontWeight: "700",
+    fontSize: 14,
+  },
+  fullModalContainer: {
+    flex: 1,
+    backgroundColor: "#F8F9FA",
+  },
+  fullModalHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+    backgroundColor: "#fff",
+    borderBottomWidth: 1,
+    borderBottomColor: "#E5E7EB",
+  },
+  fullModalTitle: {
+    fontSize: 18,
+    fontWeight: "800",
+    color: "#111827",
+  },
+  pendingPill: {
+    backgroundColor: "#FEF3C7",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  pendingPillText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#B45309",
+  },
+  fullModalCloseBtn: {
+    padding: 6,
+    borderRadius: 8,
+    backgroundColor: "#F3F4F6",
+  },
+  fullModalScroll: {
+    padding: 20,
+    paddingBottom: 32,
+  },
+  fullModalAuthorCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#fff",
+    padding: 14,
+    borderRadius: 12,
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  fullModalSection: {
+    backgroundColor: "#fff",
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 14,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  fullModalSectionLabel: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#6B7280",
+    textTransform: "uppercase",
+    marginBottom: 8,
+  },
+  fullModalListingTitle: {
+    fontSize: 20,
+    fontWeight: "800",
+    color: "#111827",
+  },
+  fullModalDescription: {
+    fontSize: 15,
+    color: "#1F2937",
+    lineHeight: 22,
+  },
+  fullModalImage: {
+    width: "100%",
+    height: 260,
+    borderRadius: 12,
+    backgroundColor: "#E5E7EB",
+  },
+  fullModalFooter: {
+    flexDirection: "row",
+    gap: 12,
+    padding: 16,
+    backgroundColor: "#fff",
+    borderTopWidth: 1,
+    borderTopColor: "#E5E7EB",
   },
 });

@@ -18,6 +18,7 @@ import { colors } from "@/constants/colors";
 import { radius, shadow, spacing } from "@/constants/theme";
 import {
   deleteMyAccount,
+  fetchMyPortfolio,
   fetchReviewStats,
   uploadProfileImage,
   updatePortfolio,
@@ -63,10 +64,35 @@ export default function ProfileScreen() {
         const selectedImage = result.assets[0];
         setLoadingAvatar(true);
         const uploadedUrl = await uploadProfileImage(selectedImage);
-        
-        // Update user profile/portfolio
-        await updatePortfolio({ profilePhoto: uploadedUrl });
-        
+
+        // Sync to portfolio if the user already has one (strip server-managed fields)
+        try {
+          const portfolioRes = await fetchMyPortfolio().catch(() => null);
+          const existingPortfolio = portfolioRes?.data?.data as any;
+          if (existingPortfolio) {
+            const {
+              _id,
+              user: _portfolioUser,
+              createdAt,
+              updatedAt,
+              __v,
+              rating,
+              reviewCount,
+              completedJobs,
+              ...editablePortfolio
+            } = existingPortfolio;
+            await updatePortfolio({
+              ...editablePortfolio,
+              profilePhoto: uploadedUrl,
+            });
+          }
+        } catch (portfolioErr: any) {
+          console.warn(
+            "Could not sync avatar to portfolio:",
+            portfolioErr?.response?.data || portfolioErr?.message,
+          );
+        }
+
         // Refresh local stats state
         setStats(prev => ({ ...prev, profilePhoto: uploadedUrl }));
         
@@ -93,8 +119,19 @@ export default function ProfileScreen() {
         return;
       }
       try {
-        const res = await fetchReviewStats(uId);
-        if (res.data?.success) setStats(res.data.data);
+        const [res, portfolioRes] = await Promise.all([
+          fetchReviewStats(uId),
+          fetchMyPortfolio().catch(() => null),
+        ]);
+        const portfolioPhoto = (portfolioRes?.data?.data as any)?.profilePhoto || "";
+        if (res.data?.success) {
+          setStats({
+            ...res.data.data,
+            profilePhoto: res.data.data?.profilePhoto || portfolioPhoto,
+          });
+        } else if (portfolioPhoto) {
+          setStats((prev) => ({ ...prev, profilePhoto: portfolioPhoto }));
+        }
       } catch (err) {
         console.error("Failed to load stats:", err);
       } finally {
@@ -201,6 +238,30 @@ export default function ProfileScreen() {
       title: "Saved Profiles",
       subtitle: "Professionals you've bookmarked",
       onPress: () => router.push("/(screens)/saved-profiles"),
+    },
+    {
+      icon: "shield",
+      color: "#4F46E5",
+      bg: "#EEF2FF",
+      title: "Privacy Policy",
+      subtitle: "How we handle your data",
+      onPress: () => router.push("/(screens)/policy"),
+    },
+    {
+      icon: "file-text",
+      color: "#0D9488",
+      bg: "#CCFBF1",
+      title: "Customer User Agreement",
+      subtitle: "Terms for customers on NeedConnect",
+      onPress: () => router.push("/(screens)/terms"),
+    },
+    {
+      icon: "users",
+      color: "#7C3AED",
+      bg: "#EDE9FE",
+      title: "Community Guidelines",
+      subtitle: "Standards for respectful conduct",
+      onPress: () => router.push("/(screens)/community-guidelines" as any),
     },
   ];
 

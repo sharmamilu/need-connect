@@ -1,4 +1,5 @@
 import axios, { AxiosInstance, AxiosRequestConfig } from "axios";
+import { File } from "expo-file-system";
 import { Platform } from "react-native";
 import { BASE_URL } from "./constants";
 import { getToken, removeToken, removeUser, saveToken } from "./storage";
@@ -63,55 +64,14 @@ API.interceptors.response.use(
 
 /* ---------- IMAGE UPLOAD HELPERS ---------- */
 
-const appendImagesToFormData = async (
-  formData: FormData,
-  fieldName: string,
-  images: any[],
-) => {
-  for (let index = 0; index < images.length; index++) {
-    const img = images[index];
-    if (!img) continue;
-
-    let uri = typeof img === "string" ? img : img.uri;
-    if (!uri || uri.startsWith("http://") || uri.startsWith("https://")) {
-      continue;
-    }
-
-    if (
-      Platform.OS === "android" &&
-      !uri.startsWith("file://") &&
-      !uri.startsWith("content://")
-    ) {
-      uri = `file://${uri}`;
-    }
-
-    const name = img.fileName || `${fieldName}_${index}.jpg`;
-    const type = img.mimeType || "image/jpeg";
-
-    if (Platform.OS === "web") {
-      try {
-        const response = await fetch(uri);
-        const blob = await response.blob();
-        formData.append(fieldName, blob, name);
-      } catch (err) {
-        console.error("Failed to convert image to blob on web:", err);
-      }
-    } else {
-      formData.append(fieldName, {
-        uri,
-        name,
-        type,
-      } as any);
-    }
-  }
-};
-
 const appendSingleImageToFormData = async (
   formData: FormData,
   fieldName: string,
   image: any,
+  fallbackName = `${fieldName}.jpg`,
 ) => {
   if (!image) return;
+
   let uri = typeof image === "string" ? image : image.uri;
   if (!uri || uri.startsWith("http://") || uri.startsWith("https://")) {
     return;
@@ -125,8 +85,7 @@ const appendSingleImageToFormData = async (
     uri = `file://${uri}`;
   }
 
-  const name = image.fileName || `${fieldName}.jpg`;
-  const type = image.mimeType || "image/jpeg";
+  const name = image.fileName || fallbackName;
 
   if (Platform.OS === "web") {
     try {
@@ -137,11 +96,23 @@ const appendSingleImageToFormData = async (
       console.error("Failed to convert image to blob on web:", err);
     }
   } else {
-    formData.append(fieldName, {
-      uri,
-      name,
-      type,
-    } as any);
+    // Expo's fetch FormData serializer requires a Blob/File (not { uri, name, type }).
+    formData.append(fieldName, new File(uri) as any);
+  }
+};
+
+const appendImagesToFormData = async (
+  formData: FormData,
+  fieldName: string,
+  images: any[],
+) => {
+  for (let index = 0; index < images.length; index++) {
+    await appendSingleImageToFormData(
+      formData,
+      fieldName,
+      images[index],
+      `${fieldName}_${index}.jpg`,
+    );
   }
 };
 

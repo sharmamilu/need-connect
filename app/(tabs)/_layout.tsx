@@ -3,13 +3,17 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Tabs } from "expo-router";
 import { useEffect, useState } from "react";
 import { DeviceEventEmitter, Platform } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import { useAuth } from "@/utils/AuthContext";
 import { fetchAdminListings, fetchAdminPosts } from "@/utils/apiFunctions";
+import AdminDashboard from "./admin";
 
 export default function TabsLayout() {
   const { user } = useAuth();
   const isAdmin = (user as any)?.userRole === "admin";
+  const insets = useSafeAreaInsets();
+  const bottomInset = Math.max(insets.bottom, Platform.OS === "ios" ? 20 : 10);
   const [badgeCount, setBadgeCount] = useState<number | undefined>(undefined);
 
   useEffect(() => {
@@ -49,6 +53,14 @@ export default function TabsLayout() {
     };
   }, [isAdmin]);
 
+  if (isAdmin) {
+    return (
+      <ProtectedRoute>
+        <AdminDashboard />
+      </ProtectedRoute>
+    );
+  }
+
   return (
     <ProtectedRoute>
       <Tabs
@@ -61,8 +73,8 @@ export default function TabsLayout() {
             backgroundColor: "#FFFFFF",
             borderTopWidth: 1,
             borderTopColor: "#E2E8F0",
-            height: Platform.OS === "ios" ? 88 : 68,
-            paddingBottom: Platform.OS === "ios" ? 28 : 10,
+            height: 60 + bottomInset,
+            paddingBottom: bottomInset,
             paddingTop: 8,
             elevation: 8,
             shadowColor: "#0F172A",
@@ -85,6 +97,7 @@ export default function TabsLayout() {
           name="index"
           options={{
             title: "Home",
+            href: isAdmin ? null : undefined,
             tabBarIcon: ({ color, size }) => (
               <Feather name="home" size={22} color={color} />
             ),
@@ -96,6 +109,7 @@ export default function TabsLayout() {
           name="explore"
           options={{
             title: "Explore",
+            href: isAdmin ? null : undefined,
             tabBarIcon: ({ color, size }) => (
               <Feather name="compass" size={22} color={color} />
             ),
@@ -107,6 +121,7 @@ export default function TabsLayout() {
           name="listings"
           options={{
             title: "Listings",
+            href: isAdmin ? null : undefined,
             tabBarIcon: ({ color, size }) => (
               <Feather name="shopping-bag" size={22} color={color} />
             ),
@@ -118,6 +133,7 @@ export default function TabsLayout() {
           name="portfolio"
           options={{
             title: "Portfolio",
+            href: isAdmin ? null : undefined,
             tabBarIcon: ({ color, size }) => (
               <Feather name="briefcase" size={22} color={color} />
             ),
@@ -129,6 +145,7 @@ export default function TabsLayout() {
           name="profile"
           options={{
             title: "Profile",
+            href: isAdmin ? null : undefined,
             tabBarIcon: ({ color, size }) => (
               <Feather name="user" size={22} color={color} />
             ),
@@ -139,7 +156,7 @@ export default function TabsLayout() {
         <Tabs.Screen
           name="utilities"
           options={{
-            href: null,
+            tabBarItemStyle: { display: "none" },
           }}
         />
 
@@ -147,7 +164,7 @@ export default function TabsLayout() {
         <Tabs.Screen
           name="notifications"
           options={{
-            href: null,
+            tabBarItemStyle: { display: "none" },
           }}
         />
 
@@ -155,7 +172,7 @@ export default function TabsLayout() {
         <Tabs.Screen
           name="admin"
           options={{
-            href: null,
+            tabBarItemStyle: { display: "none" },
           }}
         />
       </Tabs>

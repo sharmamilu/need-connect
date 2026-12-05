@@ -304,7 +304,8 @@ export default function RegisterScreen() {
               value={dateOfBirthObject || new Date(2000, 0, 1)}
               mode="date"
               display={Platform.OS === "ios" ? "spinner" : "default"}
-              onChange={handleDateChange}
+              onValueChange={handleDateChange}
+              onDismiss={() => setShowDatePicker(false)}
               maximumDate={new Date()}
             />
           )}

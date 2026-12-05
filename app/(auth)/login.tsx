@@ -12,7 +12,7 @@ import FormField, {
 import { colors } from "@/constants/colors";
 import { loginApi } from "@/utils/api/auth.api";
 import { useAuth } from "@/utils/AuthContext";
-import { getToken } from "@/utils/storage";
+import { getToken, getUser } from "@/utils/storage";
 
 type LoginForm = {
   email: string;
@@ -40,7 +40,12 @@ export default function Login() {
   useEffect(() => {
     (async () => {
       const token = await getToken();
-      if (token) router.replace("/" as any);
+      if (token) {
+        const storedUser = await getUser();
+        const target =
+          (storedUser as any)?.userRole === "admin" ? "/(tabs)/admin" : "/";
+        router.replace(target as any);
+      }
     })();
   }, []);
 
