@@ -46,8 +46,8 @@ export default function ResetPassword() {
 
     if (!newPassword) {
       next.password = "New password is required";
-    } else if (newPassword.length < 6) {
-      next.password = "Password must be at least 6 characters";
+    } else if (newPassword.length < 8) {
+      next.password = "Password must be at least 8 characters";
     }
 
     if (!confirmPassword) {

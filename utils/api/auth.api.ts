@@ -23,10 +23,9 @@ export const forgotPasswordApi = async (data: { email: string }) => {
 export const verifyResetCodeApi = async (data: { email: string; token?: string; code?: string }) => {
   const payload = {
     email: data.email,
-    token: data.token || data.code,
     code: data.code || data.token,
   };
-  const response = await API.post("/auth/verify-code", payload);
+  const response = await API.post("/auth/verify-reset-code", payload);
   return response.data;
 };
 
@@ -39,9 +38,8 @@ export const resetPasswordApi = async (data: {
 }) => {
   const payload = {
     email: data.email,
-    token: data.token || data.code,
     code: data.code || data.token,
-    password: data.password || data.newPassword,
+    newPassword: data.newPassword || data.password,
   };
   const response = await API.post("/auth/reset-password", payload);
   return response.data;

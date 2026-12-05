@@ -2,6 +2,7 @@ import axios, { AxiosInstance, AxiosRequestConfig } from "axios";
 import { Platform } from "react-native";
 import { BASE_URL } from "./constants";
 import { getToken, removeToken, removeUser, saveToken } from "./storage";
+import { errorFromResponse, getErrorMessage, OFFLINE_MESSAGE } from "./errorMessage";
 import {
   ApiResponse,
   Comment,
@@ -42,6 +43,14 @@ API.interceptors.response.use(
     return response;
   },
   async (error) => {
+    // Screens show `err.message`: replace axios's "Request failed with status
+    // code 400" with the server's explanation or a plain-language one.
+    error.message = getErrorMessage(error);
+    // Screens that read the body directly get the same wording.
+    if (error.response?.data && typeof error.response.data === "object") {
+      error.response.data.message = error.message;
+    }
+
     if (error.response?.status === 401) {
       try {
         await removeToken();
@@ -138,23 +147,43 @@ const appendSingleImageToFormData = async (
 
 /* ---------- IMAGE UPLOADS ---------- */
 
+// Uploads use fetch (not axios), so they get the same plain-language errors
+// here: offline, timeouts and server failures never show codes or raw bodies.
+const sendUpload = async (
+  path: string,
+  formData: FormData,
+  fallback: string,
+): Promise<Response> => {
+  const token = await getToken();
+  let response: Response;
+  try {
+    response = await fetch(`${BASE_URL}${path}`, {
+      method: "POST",
+      body: formData,
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+  } catch (err) {
+    throw new Error(getErrorMessage(err, OFFLINE_MESSAGE));
+  }
+  if (!response.ok) {
+    if (response.status === 401) {
+      try {
+        await removeToken();
+        await removeUser();
+      } catch {}
+    }
+    throw await errorFromResponse(response, fallback);
+  }
+  return response;
+};
+
 export const uploadProfileImage = async (image: any): Promise<string> => {
   const formData = new FormData();
   await appendSingleImageToFormData(formData, "image", image);
 
-  const token = await getToken();
-  const response = await fetch(`${BASE_URL}/upload/profile`, {
-    method: "POST",
-    body: formData,
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-
-  if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(`Profile image upload failed: ${response.status} - ${errorText}`);
-  }
+  const response = await sendUpload("/upload/profile", formData, "Couldn't upload your profile photo. Please try again.");
 
   const resData = await response.json();
   return resData.data?.url || resData.url;
@@ -164,19 +193,7 @@ export const uploadPostImages = async (images: any[]): Promise<string[]> => {
   const formData = new FormData();
   await appendImagesToFormData(formData, "images", images);
 
-  const token = await getToken();
-  const response = await fetch(`${BASE_URL}/upload/post`, {
-    method: "POST",
-    body: formData,
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-
-  if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(`Post images upload failed: ${response.status} - ${errorText}`);
-  }
+  const response = await sendUpload("/upload/post", formData, "Couldn't upload your images. Please try again.");
 
   const resData = await response.json();
   return resData.data?.urls || resData.urls;
@@ -186,19 +203,7 @@ export const uploadGalleryImages = async (images: any[]): Promise<string[]> => {
   const formData = new FormData();
   await appendImagesToFormData(formData, "images", images);
 
-  const token = await getToken();
-  const response = await fetch(`${BASE_URL}/upload/gallery`, {
-    method: "POST",
-    body: formData,
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-
-  if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(`Gallery images upload failed: ${response.status} - ${errorText}`);
-  }
+  const response = await sendUpload("/upload/gallery", formData, "Couldn't upload your gallery images. Please try again.");
 
   const resData = await response.json();
   return resData.data?.urls || resData.urls;
@@ -208,19 +213,7 @@ export const uploadListingImages = async (images: any[]): Promise<string[]> => {
   const formData = new FormData();
   await appendImagesToFormData(formData, "images", images);
 
-  const token = await getToken();
-  const response = await fetch(`${BASE_URL}/upload/listing`, {
-    method: "POST",
-    body: formData,
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-
-  if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(`Listing images upload failed: ${response.status} - ${errorText}`);
-  }
+  const response = await sendUpload("/upload/listing", formData, "Couldn't upload your listing images. Please try again.");
 
   const resData = await response.json();
   return resData.data?.urls || resData.urls;
